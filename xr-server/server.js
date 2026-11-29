@@ -37,11 +37,10 @@ app.get("/health", (_req, res) => res.json({ ok: true }));
 
 // In production, serve the built frontend (npm run build -> ./dist) from this same server.
 // App and multiplayer then share one HTTPS origin: one link, no CORS, no VITE_SOCKET_URL.
-const distDir = path.join(__dirname, "dist");
+const distDir = path.resolve(__dirname, "../my-webxr-app/dist");
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));
-  app.use((req, res, next) => {
-    if (req.method !== "GET") return next();
+  app.get(/^\/(?!health|socket\.io).*/, (_req, res) => {
     res.sendFile(path.join(distDir, "index.html"));
   });
 }
